@@ -1,5 +1,5 @@
 import './options.css';
-import { OPTION_KEYS } from '../constants';
+import { CREDENTIAL_KEYS, OPTION_KEYS } from '../constants';
 
 function parseLines(value) {
   return value
@@ -91,6 +91,28 @@ document.getElementById('save-hide-elements').addEventListener('click', () => {
   chrome.storage.sync.set({ hideElementUrls, hideElementSelectors }, () => {
     const status = document.getElementById('hide-elements-status');
     status.textContent = 'Saved!';
+    setTimeout(() => {
+      status.textContent = '';
+    }, 1500);
+  });
+});
+
+chrome.storage.local.get(CREDENTIAL_KEYS, (config) => {
+  CREDENTIAL_KEYS.forEach((key) => {
+    document.getElementById(key).value = config[key] || '';
+  });
+});
+
+document.getElementById('credentials').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const values = CREDENTIAL_KEYS.reduce((acc, key) => {
+    acc[key] = document.getElementById(key).value.trim();
+    return acc;
+  }, {});
+
+  chrome.storage.local.set(values, () => {
+    const status = document.getElementById('credentialsStatus');
+    status.textContent = 'Credentials saved locally.';
     setTimeout(() => {
       status.textContent = '';
     }, 1500);

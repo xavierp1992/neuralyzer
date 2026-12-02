@@ -1,5 +1,6 @@
 import './neuralyzer.css';
 import {
+  CREDENTIAL_KEYS,
   existsDomWithText,
   isSingpassDomain,
   KIOSK_PREVIOUS_URL_KEY,
@@ -157,4 +158,80 @@ chrome.storage.sync.get([KIOSK_PREVIOUS_URL_KEY], function (value) {
   });
 
   tryAddButton();
+});
+
+function setInputValue(input, value) {
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value'
+  )?.set;
+  setter?.call(input, value);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+chrome.storage.local.get(CREDENTIAL_KEYS, (config) => {
+  if (!config.loginUrl || !config.username || !config.password) {
+    return;
+  }
+
+  let loginUrl;
+  try {
+    loginUrl = new URL(config.loginUrl);
+  } catch (error) {
+    return;
+  }
+
+  if (
+    window.location.origin !== loginUrl.origin ||
+    !window.location.pathname.startsWith(loginUrl.pathname)
+  ) {
+    return;
+  }
+
+  let attempts = 0;
+  const attemptLogin = () => {
+    if (attempts++ >= 50) {
+      observer.disconnect();
+      return false;
+    }
+
+    try {
+      const usernameInput = document.querySelector(config.usernameSelector);
+      const passwordInput = document.querySelector(config.passwordSelector);
+      if (!usernameInput || !passwordInput) {
+        return false;
+      }
+
+      if (usernameInput.value !== config.username) {
+        setInputValue(usernameInput, config.username);
+      }
+      if (passwordInput.value !== config.password) {
+        setInputValue(passwordInput, config.password);
+      }
+
+      if (config.submitSelector) {
+        const submit = document.querySelector(config.submitSelector);
+        if (submit instanceof HTMLElement) {
+          submit.click();
+        }
+      } else {
+        passwordInput.form?.requestSubmit();
+      }
+
+      observer.disconnect();
+      return true;
+    } catch (error) {
+      console.error('Automatic login configuration is invalid:', error);
+      observer.disconnect();
+      return false;
+    }
+  };
+
+  const observer = new MutationObserver(attemptLogin);
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
+  attemptLogin();
 });

@@ -69,6 +69,39 @@
         <span id="hide-elements-status"></span>
       </div>
     </section>
+    <section class="container">
+      <h2>Automatic login</h2>
+      <form id="credentials">
+        <div class="input-group">
+          <label for="loginUrl">Login page URL</label>
+          <input type="url" id="loginUrl" name="loginUrl" placeholder="https://example.com/login">
+        </div>
+        <div class="input-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username">
+        </div>
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password">
+        </div>
+        <div class="input-group">
+          <label for="usernameSelector">Username field CSS selector</label>
+          <input type="text" id="usernameSelector" name="usernameSelector" placeholder="input[name='username']">
+        </div>
+        <div class="input-group">
+          <label for="passwordSelector">Password field CSS selector</label>
+          <input type="text" id="passwordSelector" name="passwordSelector" placeholder="input[type='password']">
+        </div>
+        <div class="input-group">
+          <label for="submitSelector">Optional submit CSS selector</label>
+          <input type="text" id="submitSelector" name="submitSelector" placeholder="button[type=&quot;submit&quot;]">
+        </div>
+        <div class="input-group">
+          <button type="submit" class="btn btn--primary">Save credentials</button>
+          <span id="credentialsStatus"></span>
+        </div>
+      </form>
+    </section>
   </main>
 </div>
 </body>
