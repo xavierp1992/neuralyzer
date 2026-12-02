@@ -14,9 +14,26 @@ module.exports = function createChrome() {
       resolve(cb(data));
     });
   }
+
+  function getLocal(keys, cb) {
+    return new Promise((resolve) => {
+      const storage = sessionStorage.getItem('localStore') || '{}';
+      resolve(cb(JSON.parse(storage)));
+    });
+  }
+
+  function setLocal(data, cb) {
+    return new Promise((resolve) => {
+      const existing = JSON.parse(sessionStorage.getItem('localStore') || '{}');
+      sessionStorage.setItem('localStore', JSON.stringify({ ...existing, ...data }));
+      resolve(cb(data));
+    });
+  }
+
   return {
     storage: {
       sync: { get, set },
+      local: { get: getLocal, set: setLocal },
     },
   };
 };

@@ -1,4 +1,12 @@
 export const OPTION_KEYS = ['url', 'statusUrl', 'kioskName'];
+export const CREDENTIAL_KEYS = [
+  'loginUrl',
+  'username',
+  'password',
+  'usernameSelector',
+  'passwordSelector',
+  'submitSelector',
+];
 export const KIOSK_PREVIOUS_URL_KEY = 'previousStepUrl';
 
 export const KIOSK_DOMAIN_PATTERNS = [
